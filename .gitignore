@@ -1,0 +1,11 @@
+# build output
+bin/
+# never commit keys
+*.key
+key
+# session and tool folders
+.claude/
+.remember/
+# superseded SSH-only relay, kept locally only
+ssh-relay-old/
+.DS_Store
