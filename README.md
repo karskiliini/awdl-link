@@ -5,8 +5,8 @@ stay connected to their normal Wi-Fi base station. It shows up on each Mac as a 
 with a private IPv4 address, so any protocol (ssh, SMB, ping, ...) can use it. Each side has a bandwidth
 limit; the link runs at the lower of the two.
 
-**Status:** experimental. `test.sh` (no root) passes on two Apple-silicon Macs running macOS 27. The part that
-needs sudo (`link-up.sh`, `tun-exec`, `test-tunnel.sh`) has been reviewed but not yet run.
+**Status:** experimental. Tested on one pair of Apple-silicon Macs running macOS 27: `test.sh` passes 18 of 18
+checks and `test-tunnel.sh` 8 of 8 over the real utun link.
 
 ## Install
 One Mac listens, the other dials. Run this on the dialing Mac; `you@other-mac.local` is the listening one:
@@ -43,8 +43,19 @@ the largest packet the link carries is 1399 bytes, because AWDL's reported datag
 for DTLS overhead.
 
 ## Trade-off
-While the link is up, AWDL makes your normal Wi-Fi connection more jittery (one radio hops between channels).
-Take the link down when you do not need it.
+While the link is up, AWDL makes your normal Wi-Fi connection more jittery (one radio hops between channels),
+and the tunnel itself has high latency. Measured on one pair of Macs on a 5 GHz base station:
+
+| | Result |
+|---|---|
+| ssh upload of 200 MB | 161 Mbit/s over the tunnel, 140 Mbit/s through the base station |
+| Ping to the router, no link | 5 ms average |
+| Ping to the router, link up but idle | 26 ms average, 205 ms max |
+| Ping to the router, tunnel carrying traffic | about 120 ms average, 400 ms max |
+| Ping through the tunnel | 90 to 120 ms average, 350 ms max |
+
+The router latency was the same with the tunnel at 20, 50 and 130 Mbit/s: the limit bounds bandwidth, it does not
+reduce the jitter. So the link suits bulk transfers, not interactive use. Take it down when you do not need it.
 
 ## Security model
 - Transport is DTLS 1.2 with a pre-shared 256-bit key over UDP (Network.framework). A peer without the key never
